@@ -45,7 +45,7 @@ The full list of libraries, models and services is in [`docs/TOOLS.md`](docs/TOO
 
 ## Status
 
-Working locally. Nothing is deployed yet.
+A live demo runs at [trailmark-seven.vercel.app](https://trailmark-seven.vercel.app/). The first load can take 25 seconds or more, and the hosted copy shows saved AI results.
 
 - **Backend:** covers the whole workflow and has 197 automated tests, all passing on SQLite and on PostgreSQL 16 (3 Nov 2026, two separate runs). Sign-in with roles, handovers and members, source import, the AI analysis with quote and verification checks, the saved-results and basic fallbacks, the departing member's answers, the lead's review and approval, the incoming member's redacted and permission-filtered handover, and the receipt.
 - **AI run:** the AI has been run on the synthetic project and the result is saved in `backend/saved_results/` (106 statements, 9 questions). It cites 32 of 32 planted cases, 32 with the expected label, finds all three planted conflicts and marks all four claims only the leaver makes as unverified. The 32 uses the corrected answer key: the key locations of two cases (C26, C28) were wrong, and the same file scored 31 with the old key. Earlier scores in the run tables use the old key and were not re-scored. Other runs vary and some are weaker (29 and 30 with the old key in the last set of runs, 15 in an earlier one). Details in [`docs/TESTING.md`](docs/TESTING.md).
