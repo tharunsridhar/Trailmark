@@ -1,6 +1,6 @@
 # Trailmark architecture
 
-How the system fits together, how data moves through it, and why the main technical choices were made. Round 2 document, kept in step with the code.
+How the system fits together, how data moves through it, and why the main technical choices were made.
 
 ## Overview
 
@@ -101,4 +101,4 @@ Garbage from the model (not JSON, wrong shape) counts as a failure and follows t
 - Only three kinds of conflict are detected by rules in code. Others depend on the model.
 - The frontend has only 12 automated tests (a few components and the API client). The journeys were clicked through by hand locally (see `TESTING.md`), and nothing is deployed yet.
 - No live integrations (Slack, Jira, GitHub API), no pgvector search, no Postgres row-level security yet.
-- Round 3 items are not built: follow-up questions, decision timeline, audit log.
+- Roadmap items are not built: follow-up questions, decision timeline, audit log.

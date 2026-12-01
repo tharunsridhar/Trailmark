@@ -2,7 +2,7 @@
 
 Backend: FastAPI. Local base URL `http://localhost:8000`. Interactive docs for the live endpoints are at `/docs`.
 
-Every endpoint listed here is built and covered by the automated tests. Round 3 only (not built): follow-up questions, decision timeline, audit log.
+Every endpoint listed here is built and covered by the automated tests. Not built: follow-up questions, decision timeline, audit log.
 
 ## Rules for every request
 

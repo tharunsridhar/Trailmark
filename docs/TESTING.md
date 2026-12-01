@@ -69,7 +69,7 @@ These run after the model's statements are built (`apply_rules` in `backend/app/
 
 ## Real AI run on the synthetic project
 
-Run by hand on all sources of the synthetic Campus Events App (9 sources, 128 pieces) and scored against `data/synthetic/answer_key.json`, which plants 32 cases. The scoring is a script that matches a case to a statement by the source location it cites. It counts a case as labelled correctly if any statement citing that location has the expected label. It is a generous, rough measure, not a judgement of the wording. The script is now in the repository: `python tests/score_run.py <file>` from the `backend` folder scores a saved or fresh result, and `python tests/run_real_pipeline.py <outdir>` makes one real run into a folder without touching the saved file. Scores in the rounds before 3 Nov were made with older scripts that were not kept, so those rows cannot be recomputed.
+Run by hand on all sources of the synthetic Campus Events App (9 sources, 128 pieces) and scored against `data/synthetic/answer_key.json`, which plants 32 cases. The scoring is a script that matches a case to a statement by the source location it cites. It counts a case as labelled correctly if any statement citing that location has the expected label. It is a generous, rough measure, not a judgement of the wording. The script is now in the repository: `python tests/score_run.py <file>` from the `backend` folder scores a saved or fresh result, and `python tests/run_real_pipeline.py <outdir>` makes one real run into a folder without touching the saved file. Scores in the run sets before 3 Nov were made with older scripts that were not kept, so those rows cannot be recomputed.
 
 ### Key location audit (3 Nov 2026)
 
@@ -123,7 +123,7 @@ Rule 10 (`hide_restricted_names` in `rules.py`) removes restricted names from st
 | 3 (saved) | 106 | 9 | 32 | 32 (31 with the old key) | 3 | 4 | 18 | none | none (no file name, path, paragraph number or title); the generic word in 2 lead-only statements | none (C28 under the old key) |
 | Previous saved file, for comparison | 114 | 9 | 32 | 31 | 3 | 4 | 18 | none | 1 ("Confidential HR notes document...") | C02 |
 
-**Re-scored with the corrected key (C28 and C26 locations):** only the saved file (run 3) still exists as a file, so it is the only one re-scored: 31 became 32 expected labels, with its other figures unchanged. Runs 1 and 2 and the previous saved file were not kept, so they are **not re-scored**; their C28 may have been counted wrong for the same reason, which cannot be checked now. The rows in the earlier-round tables below were made with older scripts and the old key and are also not re-scored. Their "restricted names" column used the older, broader pattern.
+**Re-scored with the corrected key (C28 and C26 locations):** only the saved file (run 3) still exists as a file, so it is the only one re-scored: 31 became 32 expected labels, with its other figures unchanged. Runs 1 and 2 and the previous saved file were not kept, so they are **not re-scored**; their C28 may have been counted wrong for the same reason, which cannot be checked now. The rows in the earlier run tables below were made with older scripts and the old key and are also not re-scored. Their "restricted names" column used the older, broader pattern.
 
 Only run 3 met the bar for replacing the saved file on every measure (32 cited, at least 31 expected labels, 3 conflicts, 4 of 4, 9 questions or fewer, no restricted names). Run 1 lost two cases and a leaver-only claim. Run 2 had 30 labels and kept a sourceless gap and a loose title in the text. Run 3 also has fewer `unverified` statements than before (31, against 42).
 
@@ -131,35 +131,35 @@ Only run 3 met the bar for replacing the saved file on every measure (32 cited, 
 
 ### Still limited
 
-- **The score varies from run to run.** The model is not deterministic, which is why the saved fallback exists. In this round the expected label was 29, 30 and 31 of 32 with the old key, and the wrong cases were different each time. The saved run (the 31) is 32 with the corrected key. The other two runs were not kept and were not re-scored. Earlier rounds were weaker (table below), so a run can be clearly worse than the saved one. The saved file is the best of three runs, picked because it met the bar for saving. It is a real run but not typical.
+- **The score varies from run to run.** The model is not deterministic, which is why the saved fallback exists. In the latest set the expected label was 29, 30 and 31 of 32 with the old key, and the wrong cases were different each time. The saved run (the 31) is 32 with the corrected key. The other two runs were not kept and were not re-scored. Earlier sets were weaker (table below), so a run can be clearly worse than the saved one. The saved file is the best of three runs, picked because it met the bar for saving. It is a real run but not typical.
 - **C02 depends on the run.** It is `verified` here because a second person confirms it, and `unverified` when only the leaver's message is cited. Both are correct under the leaver-only rule, and the answer key was not changed.
-- **C18 is not reliably `verified` in other runs** (run 2 of the earlier round had it `unverified`).
+- **C18 is not reliably `verified` in other runs** (run 2 of the earlier set had it `unverified`).
 - **The `missing` count is high** (18, against 13 in the earlier best run). Nine have a question, the others are gaps without one.
 - **Rule 10 removes names it can match.** It matches display names, file names, locators and loose forms made of the words of a restricted title. A phrase that matches none of these ("HR and Lead Private Notes" matches only if it contains enough of the title words) can pass. A statement that cites an open source and uses its own wording is not changed. The saved file has one: the open task row T15 is titled "Lead-only HR notes verified", and the statement that quotes it says so.
 - **Three conflict patterns are written into the code.** Any other kind of conflict is found only if the model finds it.
 - **The routine-commit word list is a guess** and was not tuned on other projects. A real choice could be dropped if its message contains one of the words.
-- **Only three real runs per round.** The figures are not averages.
+- **Only three real runs per set.** The figures are not averages.
 - **"Verified" means the quoted words support the statement, not that the statement is the whole truth.** A true statement can be one side of a conflict that was reported separately.
 - **A statement built from the restricted HR notes can be `verified`.** It is shown only to the lead, because it inherits the restriction of its source.
 - The free tier of the AI service sometimes answers "high demand" (503). That is why a second model and saved results exist.
 
 
-### Earlier round: runs after the rule 9 change (3 Nov 2026)
+### Earlier set: runs after the rule 9 change (3 Nov 2026)
 
-Run 3 of that round was the saved file until the round above. All scores in this table are with the **old key**, and none were re-scored: the files were not kept.
+Run 3 of that set was the saved file until the set above. All scores in this table are with the **old key**, and none were re-scored: the files were not kept.
 
 | Run | Statements | Questions | Cited (of 32) | Expected label (of 32) | Conflicts (of 3) | Leaver-only `unverified` (of 4) | `missing` | Conflict duplicates | C18 | C07 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 108 | 9 | 31 | 27 | 3 | 4 | 16 | none | a `verified` and a `missing` statement | `unverified` |
 | 2 | 108 | 9 | 32 | 30 | 3 | 4 | 16 | none | `unverified` | `unverified` |
-| 3 (the saved file until the next round) | 114 | 9 | 32 | 31 | 3 | 4 | 18 | none | `verified` (and an `unverified` one) | `unverified` |
+| 3 (the saved file until the next set) | 114 | 9 | 32 | 31 | 3 | 4 | 18 | none | `verified` (and an `unverified` one) | `unverified` |
 | The saved file before that, for comparison | 104 | 9 | 32 | 31 | 3 | 4 | 18 | none | `unverified` | `unverified` |
 
-### All rounds
+### All run sets
 
-Each row is one real run on the same 9 sources. Rounds used different versions of the code and of the scoring script, so the rows are not a clean comparison. **Every expected-label figure here was scored with the old answer key (C26 and C28 at the wrong paragraph), except the saved run, which is shown with both.** Only the saved run could be re-scored, because it is the only file kept. The other rows are "not re-scored" and may be one lower than they would be with the corrected key.
+Each row is one real run on the same 9 sources. Sets used different versions of the code and of the scoring script, so the rows are not a clean comparison. **Every expected-label figure here was scored with the old answer key (C26 and C28 at the wrong paragraph), except the saved run, which is shown with both.** Only the saved run could be re-scored, because it is the only file kept. The other rows are "not re-scored" and may be one lower than they would be with the corrected key.
 
-| Round | Run | Statements | Questions | Cited (of 32) | Expected label (of 32) | Conflicts found (of 3) | Leaver-only claims `unverified` |
+| Set | Run | Statements | Questions | Cited (of 32) | Expected label (of 32) | Conflicts found (of 3) | Leaver-only claims `unverified` |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 2 Nov, first saved run | saved | not recorded | not recorded | 27 | 22 | not recorded | not recorded |
 | Before the paragraph top-up | 2 runs | not recorded | not recorded | 22, 24 | 17, 17 | not recorded | not recorded |
@@ -185,13 +185,13 @@ Notes on the table:
 - Rows other than the saved run are quoted from earlier notes. Those runs were not kept, so they cannot be checked again.
 - The 2 Nov run was first written up as 30 cited and 25 with the expected label. That scoring script was not kept. The current script gives 27 and 22.
 - Label-fix run 1 lost C02, C17, C19 and C32. Its QR conflict was reported with the commit and the document but not task T08, so the scorer counted 2 of 3. Run 3 lost C02 and C17.
-- In the question-cap round, run 3 had 28 `missing` statements (13 in that round's saved run), so eight cases that should be `verified` (C17, C18, C19, C24, C25, C27, C29, C31) were labelled `missing`. The guessed cause was the wording of the extra request for uncited records, which told the model it may report gaps. With the new wording the label-fix runs had 15, 18 and 17 `missing` statements. The old wording was not run again, so this fits the guess but does not prove it.
+- In the question-cap set, run 3 had 28 `missing` statements (13 in that set's saved run), so eight cases that should be `verified` (C17, C18, C19, C24, C25, C27, C29, C31) were labelled `missing`. The guessed cause was the wording of the extra request for uncited records, which told the model it may report gaps. With the new wording the label-fix runs had 15, 18 and 17 `missing` statements. The old wording was not run again, so this fits the guess but does not prove it.
 
 ### What we learned and changed
 
 - The first prompt found 10 statements. Telling the model to cover every source, and what counts as a gap or a claim only the leaver makes, raised it to 35 or more.
 - A long request makes models skip whole sources, such as the HR notes. Any source nothing cites is now sent again on its own.
-- Document paragraphs were also skipped inside a long request, even when the document was cited elsewhere. Any paragraph nothing cites is now sent again on its own. This raised the cases cited from 22 to 24 to 31 in the best runs of that round.
+- Document paragraphs were also skipped inside a long request, even when the document was cited elsewhere. Any paragraph nothing cites is now sent again on its own. This raised the cases cited from 22 to 24 to 31 in the best runs of that set.
 - Thinking models count their thinking against the reply limit and cut the JSON off. Setting `reasoning_effort` to low fixed that for `gemini-3.6-flash`.
 - Something only the departing member says in chat, with nothing else behind it, can no longer be `verified`. This is a rule in code, not a request to the model. It also means a decision only the leaver stated, such as "we chose Render", shows as `unverified` until another person or a document backs it.
 - The model often skipped the leaver's own claims in the long request, so their chat messages get a short request of their own.

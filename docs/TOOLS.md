@@ -1,6 +1,6 @@
 # Tools, services and data used
 
-Everything the project depends on, as Round 2 asks.
+Everything the project depends on.
 
 ## AI
 
@@ -69,4 +69,4 @@ None. The backend was written for this event.
 
 ## AI assistance in development
 
-The backend code, tests and documents were written with help from Claude Code (Anthropic) and reviewed by the team. This is disclosed in the README as well.
+The backend code, tests and documents were written with help from Claude Code (Anthropic) and reviewed by the team.

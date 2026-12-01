@@ -37,7 +37,7 @@ When someone leaves a project, the files stay but much of what they knew leaves 
 
 - Frontend: React (Next.js 14, TypeScript, Tailwind CSS), planned for Vercel
 - Backend: Python 3.12, FastAPI, planned for Render
-- Database: PostgreSQL in deployment, SQLite for local work (no pgvector, see the changes below)
+- Database: PostgreSQL in deployment, SQLite for local work (no pgvector, see design choices below)
 - AI: a large language model API, Gemini by default (Groq and Anthropic also supported), with structured output, quote checks and a separate claim-support check
 - Containers: Docker and Docker Compose (backend and database)
 
@@ -45,10 +45,10 @@ The full list of libraries, models and services is in [`docs/TOOLS.md`](docs/TOO
 
 ## Status
 
-Round 2 build. Nothing is deployed yet. The deployed link goes in one place, the first row of [`docs/ROUND2_SUBMISSION.md`](docs/ROUND2_SUBMISSION.md), and is still to be added.
+Working locally. Nothing is deployed yet.
 
 - **Backend:** covers the whole workflow and has 197 automated tests, all passing on SQLite and on PostgreSQL 16 (3 Nov 2026, two separate runs). Sign-in with roles, handovers and members, source import, the AI analysis with quote and verification checks, the saved-results and basic fallbacks, the departing member's answers, the lead's review and approval, the incoming member's redacted and permission-filtered handover, and the receipt.
-- **AI run:** the AI has been run on the synthetic project and the result is saved in `backend/saved_results/` (106 statements, 9 questions). It cites 32 of 32 planted cases, 32 with the expected label, finds all three planted conflicts and marks all four claims only the leaver makes as unverified. The 32 uses the corrected answer key: the key locations of two cases (C26, C28) were wrong, and the same file scored 31 with the old key. Earlier scores in the run tables use the old key and were not re-scored. Other runs vary and some are weaker (29 and 30 with the old key in the last round, 15 in an earlier one). Details in [`docs/TESTING.md`](docs/TESTING.md).
+- **AI run:** the AI has been run on the synthetic project and the result is saved in `backend/saved_results/` (106 statements, 9 questions). It cites 32 of 32 planted cases, 32 with the expected label, finds all three planted conflicts and marks all four claims only the leaver makes as unverified. The 32 uses the corrected answer key: the key locations of two cases (C26, C28) were wrong, and the same file scored 31 with the old key. Earlier scores in the run tables use the old key and were not re-scored. Other runs vary and some are weaker (29 and 30 with the old key in the last set of runs, 15 in an earlier one). Details in [`docs/TESTING.md`](docs/TESTING.md).
 - **Frontend:** the screens call the backend. The code passes `tsc --noEmit` and `next build` (3 Nov 2026). The full journey (lead, departing member, lead review and approval, incoming member) was clicked through on the merged code in the Claude desktop app's built-in browser (including 375 px and one AI-mode run) and again in Chrome against a local backend in saved-results mode, in both the cross-origin and the same-origin build. Voice recording was run once in Chrome by the project owner: the microphone was allowed, one spoken sentence was transcribed into the answer box and saved, and the backend returned it. Only one run, English, one speaker. The message shown when the microphone is refused was tested with a stubbed rejection. The frontend has 12 automated tests (`npm test`, all passed) that cover a small part of the screens. Firefox, Safari, a real phone and a deployed instance were not tried ([`docs/TESTING.md`](docs/TESTING.md)).
 - **Deployment:** the Docker and Render configuration is written but untested on Render. On 3 Nov 2026 the backend and Postgres built and ran in Docker on the current code (`/health`, register, login, create a handover, `401` without login). The frontend image was built and started with `docker run`; `docker compose up` for the frontend was not run because ports were busy. Steps are in [`docs/DEPLOY.md`](docs/DEPLOY.md).
 
@@ -137,10 +137,8 @@ This starts PostgreSQL and the backend at `http://localhost:8000` (if that port 
 - [`docs/TESTING.md`](docs/TESTING.md): what is tested, what is not
 - [`docs/DEPLOY.md`](docs/DEPLOY.md): deployment checklist
 - [`docs/FEEDBACK.md`](docs/FEEDBACK.md): user feedback sessions (none yet)
-- [`docs/ROUND2_SUBMISSION.md`](docs/ROUND2_SUBMISSION.md): features completed, changes from the plan, Round 3 commitments
-- [`docs/Trailmark_Round1_Plan.pdf`](docs/Trailmark_Round1_Plan.pdf): the Round 1 plan
 
-## Changes from the Round 1 plan
+## Design choices
 
 - pgvector and similarity search are not used. The model is given all source pieces in one request instead, which is fine for a project of the demo size but would need chunking for a large repository.
 - Postgres row-level security is not built. Access is enforced in the backend and covered by tests.
@@ -195,11 +193,11 @@ What share of AI-generated claims are backed by a quote that really exists in th
 - **Redaction is pattern based.** Emails, phone numbers and secrets are masked for the incoming member, but pattern matching will miss some sensitive text. Do not rely on it for real data.
 - **The AI service sees everything the lead connects**, including sources only the lead may read. Connect only data you are allowed to send to the AI provider, and check the provider's terms, since free tiers may use submitted content. All demonstration data here is synthetic.
 - **The AI can be wrong, so the product shows its evidence.** Each statement links to a quote copied from its source, quotes that are not in the source are thrown away, and a separate check decides what counts as verified. Missing information is reported as a gap with a question, never filled in. A person reviews and approves every handover.
-- **Not built yet:** database row-level security and the audit log (the audit log is planned for Round 3).
+- **Not built yet:** database row-level security and the audit log (the audit log is on the roadmap).
 
 ## Known limitations
 
-- The AI result varies from run to run. The saved result is the best of its round, not a typical one.
+- The AI result varies from run to run. The saved result is the best of its set of runs, not a typical one.
 - Not tested yet: voice beyond that one run (other browsers, accents, long answers), Firefox and Safari, a real phone, a deployed instance (including Vercel), `docker compose --profile frontend up`, and Docker upload and analysis on the current build. Each item is listed in [`docs/TESTING.md`](docs/TESTING.md).
 - A departing member can change an answer until the lead approves. After approval the server refuses changes (`409`).
 - A gap statement or question with no source of its own is hidden or neutral for the incoming member (and for the departing member's questions), so it cannot name a restricted place. This is enforced in `backend/app/access.py` and tested, and the pipeline also removes restricted names from statement and question text. Pattern-based, so it can miss unusual wording.
@@ -214,29 +212,17 @@ More in [`docs/TESTING.md`](docs/TESTING.md) and [`docs/ARCHITECTURE.md`](docs/A
 
 ## Roadmap
 
-Committed for Round 3 (not built yet):
+Next up (not built yet):
 
 1. Follow-up questions on any statement, answered by the lead or departing member as new versions.
 2. A decision timeline with conflicts shown side by side.
 3. An audit log of who viewed, edited and approved what, and tests that restricted information never appears in a summary.
 
-Also planned: fix reliability problems found in Round 2, improve usability and accessibility, and run structured feedback sessions ([`docs/FEEDBACK.md`](docs/FEEDBACK.md)). Ideas beyond that: live source connectors, chunking for large repositories, database migrations, and Postgres row-level security.
+Also planned: fix known reliability problems, improve usability and accessibility, and run structured feedback sessions ([`docs/FEEDBACK.md`](docs/FEEDBACK.md)). Ideas beyond that: live source connectors, chunking for large repositories, database migrations, and Postgres row-level security.
 
 ## Team
 
 | Member | GitHub | Main areas |
 | --- | --- | --- |
-| Kishan S (team leader) | [KishanSadeesh](https://github.com/KishanSadeesh) | Frontend, synthetic demo project, testing, deployment, demonstration |
-| Tharun Sridhar | [tharunsridhar](https://github.com/tharunsridhar) | AI pipeline, backend, access control, Docker, documentation |
-
-Both members work together across the project.
-
-The repository is owned by the GitHub account `try2mastercode`, which belongs to Tharun Sridhar. All commits come from the two members' own accounts listed above.
-
-## Disclosure
-
-- Demonstration data is synthetic.
-- AI assistance used in development, including AI-generated code, is disclosed in this repository. The backend code was written with help from Claude Code and reviewed by the team.
-- External services: a large language model API (Gemini by default), GitHub, Render and Vercel. Render and Vercel are not deployed to yet.
-
-<!-- last updated: 2026-11-11 -->
+| Tharun Sridhar (team leader) | [tharunsridhar](https://github.com/tharunsridhar) | AI pipeline, backend, access control, synthetic demo project, Docker, deployment setup, demonstration, documentation |
+| Kishan S | [KishanSadeesh](https://github.com/KishanSadeesh) | Frontend, testing |
